@@ -24,6 +24,16 @@ class ClientTest < Minitest::Test
     assert_equal({ "name" => "onboarding", "namespace" => "default", "tenant_id" => "t1", "blocks" => [] }, req.body)
   end
 
+  def test_worker_task_pages
+    @server.route("GET", "/workers/tasks") { [200, { "items" => [{ "id" => "t1" }], "has_more" => true }] }
+    page = client.list_worker_tasks(limit: 1)
+    assert page.has_more
+    assert_equal ["t1"], page.items.map(&:id)
+    assert_equal "1", @server.find("GET", "/workers/tasks").first.query["limit"]
+    @server.route("GET", "/workers/tasks") { [200, []] }
+    refute client.list_worker_tasks.has_more
+  end
+
   def test_list_passes_query_and_returns_array
     @server.route("GET", "/sequences") { [200, [{ "id" => "a" }, { "id" => "b" }]] }
     list = client.sequences.list(namespace: "default", limit: 10, offset: nil)

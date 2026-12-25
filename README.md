@@ -274,3 +274,9 @@ public API only.
 ## License
 
 MIT
+
+## Worker task listings
+
+Use `client.list_worker_tasks(limit: 50)` to inspect tasks without claiming them.
+On engine 0.8.1, advance `offset` by the number of returned tasks while
+`has_more` is true. Older engines return arrays without a continuation flag.

@@ -32,6 +32,17 @@ module Orch8
     def instances = (@instances ||= Instances.new(@transport))
     def jobs = (@jobs ||= Jobs.new(@transport))
 
+    # List worker tasks without claiming them. Returns a page with items and has_more.
+    def list_worker_tasks(query = nil, **params)
+      page = @transport.get("/workers/tasks", query: Util.plain(query || params))
+      page = { "items" => page, "has_more" => false } if page.is_a?(Array)
+      unless page.is_a?(Hash) && page["items"].is_a?(Array) && [true, false].include?(page["has_more"])
+        raise Error, "invalid worker task page"
+      end
+
+      Resource.wrap(page)
+    end
+
     # Escape hatch for endpoints without a typed wrapper.
     def request(method, path, query: nil, body: nil)
       Resource.wrap(@transport.request(method, path, query: query, body: body))
